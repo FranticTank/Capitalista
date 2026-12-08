@@ -32,8 +32,8 @@ Sirve igual cualquier otro servicio que ejecute Node (Railway, Fly.io, un VPS…
 - Hay que tirar la misma cantidad de cartas que hay en la mesa (1, 2, 3 o 4 del mismo número), de valor igual o superior.
 - Sobre un 10: solo 10 o menor. Sobre un 7: solo 7 u 8.
 - El 2 de oros, tirado solo, cierra cualquier jugada (aunque sean dobles, un 7 o un 10). La mesa se limpia y vuelve a empezar quien lo ha tirado.
-- Si tiras el mismo número que hay en la mesa, se salta el turno del siguiente. La mesa no se limpia: si te vuelve a tocar (por ejemplo, siendo 2 jugadores), puedes tirar otra vez el mismo número y volver a saltar, subir, o pasar. Si pasas, el saltado todavía puede responder: si tira, sigue la ronda; si también pasa, la mesa se limpia y empiezas tú.
-- Si todos los demás pasan, se limpia la mesa y empieza quien tiró lo último (si ya no tiene cartas, el siguiente).
+- Si tiras el mismo número que hay en la mesa, se salta el turno del siguiente. La mesa no se limpia: si te vuelve a tocar (por ejemplo, siendo 2 jugadores), puedes tirar otra vez el mismo número y volver a saltar, subir, o pasar. Si pasas, el saltado todavía puede responder: si tira, sigue la ronda; si también pasa, ganas tú la mano.
+- Pasar es rendirse en esa mano: se puede pasar aunque se pueda tirar, pero quien pasa ya no vuelve a jugar hasta que se limpie la mesa. Cuando todos los demás han pasado, la mesa se limpia y empieza quien tiró las últimas cartas (aunque él también haya pasado después; si ya no tiene cartas, el siguiente).
 - La partida acaba cuando solo queda uno con cartas: es el perdedor.
 - Desde la segunda partida empieza el perdedor anterior, con lo que quiera, después del intercambio:
   - 4 o más jugadores: el 1º da sus 2 cartas más bajas al último y el último sus 2 más altas al 1º; el 2º da su carta más baja al penúltimo y el penúltimo su carta más alta al 2º.

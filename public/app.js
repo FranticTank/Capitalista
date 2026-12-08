@@ -296,7 +296,9 @@
     const finishedPos = g.finished.indexOf(state.me) + 1;
     let validation = null;
     if (myTurn && selected.size) validation = Rules.validatePlay([...selected], g.table, { mustInclude: g.mustInclude });
+    const meSeat = g.seats.find((x) => x.id === state.me);
     if (finishedPos) banner.textContent = `¡Has terminado ${finishedPos}º! Esperando al resto…`;
+    else if (meSeat && meSeat.passed && g.table && !myTurn) banner.textContent = `Has pasado: vuelves a jugar en la siguiente mano · turno de ${nameOf(g.turn)}`;
     else if (myTurn) {
       banner.textContent = validation && !validation.ok ? validation.error
         : (playable.size ? 'Tu turno' : 'Tu turno · no tienes jugada, pasa');

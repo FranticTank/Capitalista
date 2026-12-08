@@ -118,19 +118,24 @@ class Game {
 
     this.table = { rank: v.rank, count: v.count, cards, by: pid };
     this.lastPlayer = pid;
-    this.passed = new Set();
-    let next = this.nextActive(pid);
-    // Mismo número que la mesa: se salta al siguiente. La mesa NO se limpia:
-    // si vuelve a tocarle a quien ha tirado (p. ej. con 2 jugadores), puede
-    // seguir tirando el mismo número y saltar otra vez, o subir, o pasar.
-    // El saltado pierde este turno pero NO cuenta como que ha pasado: la mesa
-    // solo se limpia cuando todos los demás han pasado de verdad. Así, si quien
-    // ha saltado decide pasar, el saltado aún puede responder.
+    // Quien ha pasado se ha rendido en esta mano: no vuelve a tirar hasta que
+    // se limpie la mesa (el conjunto "passed" se mantiene hasta newTrick).
     this.skipped = new Set();
+    if (this.trickOver()) {
+      // Todos los demás ya han pasado: nadie puede responder, gana la mano.
+      this.addLog(msg);
+      this.newTrick();
+      return { ok: true };
+    }
+    let next = this.nextInTrick(pid);
+    // Mismo número que la mesa: se salta al siguiente que sigue en la mano.
+    // La mesa no se limpia: si vuelve a tocarle a quien ha tirado (p. ej. con
+    // 2 jugadores) puede seguir tirando el mismo número, subir o pasar.
+    // El saltado no se ha rendido: si los demás pasan, aún puede responder.
     if (v.same && next && next !== pid) {
       msg += ` · mismo número: salta el turno de ${this.n(next)}`;
       this.skipped.add(next);
-      next = this.nextActive(next);
+      next = this.nextInTrick(next);
     }
     this.addLog(msg);
     this.turn = next;
@@ -145,8 +150,18 @@ class Game {
     this.skipped.delete(pid);
     this.addLog(`${this.n(pid)} pasa`);
     if (this.trickOver()) this.newTrick();
-    else this.turn = this.nextActive(pid);
+    else this.turn = this.nextInTrick(pid);
     return { ok: true };
+  }
+
+  // Siguiente jugador con cartas que no se ha rendido en esta mano.
+  nextInTrick(id) {
+    const n = this.seats.length, i = this.seats.indexOf(id);
+    for (let k = 1; k <= n; k++) {
+      const s = this.seats[(i + k) % n];
+      if (this.hands[s].length > 0 && !this.passed.has(s)) return s;
+    }
+    return null;
   }
 
   trickOver() {
@@ -178,7 +193,7 @@ class Game {
   removePlayer(pid) {
     if (this.over || !this.seats.includes(pid)) return;
     const wasTurn = this.turn === pid;
-    const nextIfTurn = wasTurn ? this.nextActive(pid) : null;
+    const nextIfTurn = wasTurn ? this.nextInTrick(pid) : null;
     this.hands[pid] = [];
     this.abandoned = (this.abandoned || []).concat(pid);
     this.addLog(`${this.n(pid)} ha abandonado`);

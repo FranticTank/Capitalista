@@ -34,14 +34,37 @@ assert(R.sortHand(['2o', '2c', '3b', 'Ac'])[3] === '2o' && R.sortHand(['2o', '3b
   assert.equal(g.turn, 'b');
   assert(g.play('b', ['5c']).ok); // mismo número → salta a C
   assert.equal(g.turn, 'a', 'C saltado');
-  assert(g.pass('a').ok);        // A pasa → la mesa sigue
+  assert(g.pass('a').ok);        // A pasa (se rinde) → la mesa sigue
   assert(g.table, 'no se limpia: C aún no ha pasado');
   assert.equal(g.turn, 'b');
   assert(g.pass('b').ok);        // B pasa → le toca a C, el saltado
   assert.equal(g.turn, 'c');
-  assert(g.pass('c').ok);        // ahora sí: todos han pasado → empieza B
+  assert(g.pass('c').ok);        // ahora sí: todos han pasado → gana B (últimas cartas)
   assert.equal(g.table, null);
   assert.equal(g.turn, 'b');
+}
+// Pasar = rendirse en la mano: no te vuelve a tocar aunque otros tiren
+{
+  const g = new Game(['a', 'b', 'c'], { isFirst: false, names: {} });
+  g.hands = { a: ['5o', 'Kc', '3e'], b: ['6c', '9c', '3b'], c: ['7c', 'Jc', '3c'] };
+  g.turn = 'a'; g.mustInclude = null;
+  g.play('a', ['5o']);
+  assert(g.pass('b').ok);                 // b se rinde
+  assert(g.play('c', ['Jc']).ok);
+  assert.equal(g.turn, 'a', 'b no vuelve a jugar en esta mano');
+  assert(g.play('a', ['Kc']).ok);
+  assert.equal(g.turn, 'c', 'salta a b porque ha pasado');
+  assert(g.pass('c').ok);                 // todos los demás han pasado → gana a
+  assert.equal(g.table, null); assert.equal(g.turn, 'a');
+}
+// Si todos los demás ya han pasado y tú tiras, ganas la mano al momento
+{
+  const g = new Game(['a', 'b', 'c'], { isFirst: false, names: {} });
+  g.hands = { a: ['5o', 'Kc', '3e'], b: ['6c', '9c', '3b'], c: ['7c', 'Jc', '3c'] };
+  g.turn = 'a'; g.mustInclude = null;
+  g.play('a', ['5o']); g.pass('b'); g.play('c', ['7c']); g.pass('a');
+  // c tiene las últimas cartas y todos han pasado → mesa limpia, empieza c
+  assert.equal(g.table, null); assert.equal(g.turn, 'c');
 }
 // 2 jugadores: mismo número → salta al otro, la mesa sigue y se puede volver a saltar
 {
