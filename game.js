@@ -26,6 +26,7 @@ class Game {
 
     this.table = null;
     this.passed = new Set();
+    this.skipped = new Set();
     this.lastPlayer = null;
     this.finished = [];
     this.log = [];
@@ -119,14 +120,20 @@ class Game {
     this.lastPlayer = pid;
     this.passed = new Set();
     let next = this.nextActive(pid);
+    // Mismo número que la mesa: se salta al siguiente. La mesa NO se limpia:
+    // si vuelve a tocarle a quien ha tirado (p. ej. con 2 jugadores), puede
+    // seguir tirando el mismo número y saltar otra vez, o subir, o pasar.
+    // El saltado cuenta como si hubiera pasado: si después todos pasan, la mesa
+    // se limpia y empieza quien tiró lo último.
+    this.skipped = new Set();
     if (v.same && next && next !== pid) {
-      this.passed.add(next);
       msg += ` · mismo número: salta el turno de ${this.n(next)}`;
+      this.passed.add(next);
+      this.skipped.add(next);
       next = this.nextActive(next);
     }
     this.addLog(msg);
-    if (this.trickOver()) this.newTrick();
-    else this.turn = next;
+    this.turn = next;
     return { ok: true };
   }
 
@@ -151,6 +158,7 @@ class Game {
     this.lastCleared = this.table; // para mostrar la última jugada brevemente
     this.table = null;
     this.passed = new Set();
+    this.skipped = new Set();
     this.lastPlayer = null;
     this.turn = leader;
     this.addLog(`Mesa limpia · empieza ${this.n(leader)}`);

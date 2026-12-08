@@ -120,6 +120,7 @@ input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 .opp .back { width: 10px; height: 15px; border-radius: 2px; background: linear-gradient(135deg, #8b1e1e, #b23a3a); border: 1px solid #f4d9a0; margin: 0 -2px; }
 .opp .st { position: absolute; top: -6px; right: -4px; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #555; }
 .opp .st.pass { background: #6b6b6b; }
+.opp .st.skip { background: #8e44ad; }
 .opp .st.done { background: var(--gold); color: #2a1e00; font-weight: 700; }
 .opp .st.off { background: var(--danger); }
 
@@ -162,7 +163,8 @@ input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 }
 .card .rk { position: absolute; top: 3px; left: 5px; font-weight: 800; font-size: calc(var(--cw) * .32); line-height: 1; }
 .card .rk2 { position: absolute; bottom: 3px; right: 5px; font-weight: 800; font-size: calc(var(--cw) * .22); line-height: 1; transform: rotate(180deg); }
-.card .su { font-size: calc(var(--cw) * .48); line-height: 1; margin-top: 8px; }
+.card .su { width: calc(var(--cw) * .62); height: calc(var(--cw) * .62); margin-top: 8px; display: block; }
+.card .su svg { width: 100%; height: 100%; display: block; }
 .card.o { color: var(--oros); } .card.c { color: var(--copas); }
 .card.e { color: var(--espadas); } .card.b { color: var(--bastos); }
 .card.special { background: linear-gradient(160deg, #fff8dc, #ffe9a8); }

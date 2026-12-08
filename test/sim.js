@@ -38,12 +38,36 @@ assert(R.sortHand(['2o', '2c', '3b', 'Ac'])[3] === '2o' && R.sortHand(['2o', '3b
   assert.equal(g.table, null);
   assert.equal(g.turn, 'b');
 }
-// 2 jugadores: mismo número → vuelve a tirar quien igualó (mesa limpia)
+// 2 jugadores: mismo número → salta al otro, la mesa sigue y se puede volver a saltar
 {
   const g = new Game(['a', 'b'], { isFirst: false, names: {} });
-  g.hands = { a: ['5o', '9c'], b: ['5c', 'Kc'] }; g.turn = 'a'; g.mustInclude = null;
-  g.play('a', ['5o']); g.play('b', ['5c']);
-  assert.equal(g.turn, 'b'); assert.equal(g.table, null);
+  g.hands = { a: ['4o', '4c', '4e', '9c', 'Jo'], b: ['3c', 'Kc', '2b'] }; g.turn = 'a'; g.mustInclude = null;
+  assert(g.play('a', ['4o']).ok); assert.equal(g.turn, 'b');
+  assert(g.pass('b').ok);                       // b pasa → mesa limpia, empieza a
+  assert.equal(g.table, null); assert.equal(g.turn, 'a');
+  g.hands.a.push('4o');
+  assert(g.play('a', ['4o']).ok); assert.equal(g.turn, 'b');
+  // b no puede igualar; a tiene el turno de nuevo solo si iguala
+  g.turn = 'a';
+  assert(g.play('a', ['4c']).ok, 'a iguala su propio 4');
+  assert.equal(g.turn, 'a', 'b saltado, vuelve a tirar a');
+  assert(g.table && g.table.rank === '4', 'la mesa NO se limpia');
+  assert(g.play('a', ['4e']).ok); assert.equal(g.turn, 'a', 'segundo salto');
+  assert(g.play('a', ['9c']).ok); assert.equal(g.turn, 'b', 'sube: le toca a b');
+  assert(g.play('b', ['Kc']).ok); assert.equal(g.turn, 'a');
+}
+// El 2 siempre se puede tirar sobre el As, también tras un salto
+{
+  const g = new Game(['a', 'b', 'c'], { isFirst: false, names: {} });
+  g.hands = { a: ['Ao', '5c'], b: ['Ac', '6c'], c: ['2c', '7c'] }; g.turn = 'a'; g.mustInclude = null;
+  g.play('a', ['Ao']); g.play('b', ['Ac']);    // salta a c
+  assert.equal(g.turn, 'a');
+  assert(g.pass('a').ok);                       // c estaba saltado → mesa para b
+  assert.equal(g.table, null); assert.equal(g.turn, 'b');
+  const h = new Game(['a', 'b', 'c'], { isFirst: false, names: {} });
+  h.hands = { a: ['Ao', '5c'], b: ['Kc', '6c'], c: ['2c', '7c'] }; h.turn = 'a'; h.mustInclude = null;
+  h.play('a', ['Ao']); h.pass('b');
+  assert(h.play('c', ['2c']).ok, '2 sobre As');
 }
 // 2 de oros cierra y repite quien lo tira
 {

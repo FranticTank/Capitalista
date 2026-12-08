@@ -7,7 +7,13 @@
     if (text != null) e.textContent = text;
     return e;
   };
-  const SUIT_ICON = { o: '🪙', c: '🏆', e: '🗡️', b: '🪵' };
+  // Palos dibujados en SVG (los emojis de oros y bastos no salen en todos los dispositivos).
+  const SUIT_SVG = {
+    o: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#f2c335" stroke="#9a6a00" stroke-width="2.5"/><circle cx="20" cy="20" r="10.5" fill="#e3a91c" stroke="#9a6a00" stroke-width="1.8"/><circle cx="20" cy="20" r="4" fill="#fff1b8" stroke="#9a6a00" stroke-width="1.5"/></svg>',
+    c: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5h26c0 11-5 17-13 18C12 22 7 16 7 5z" fill="#d84a3a" stroke="#7d1b12" stroke-width="2" stroke-linejoin="round"/><path d="M11 9h18" stroke="#f6c1b8" stroke-width="2" stroke-linecap="round"/><rect x="17.5" y="22.5" width="5" height="8" fill="#e0a91b" stroke="#7d1b12" stroke-width="1.5"/><ellipse cx="20" cy="33.5" rx="10" ry="3.5" fill="#d84a3a" stroke="#7d1b12" stroke-width="2"/></svg>',
+    e: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l3.5 6v18h-7V8z" fill="#cfdcf0" stroke="#22457a" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 6v19" stroke="#8aa3c8" stroke-width="1.2"/><rect x="9" y="25.5" width="22" height="4" rx="2" fill="#2b5797" stroke="#16325e" stroke-width="1.2"/><rect x="18" y="29.5" width="4" height="6" fill="#e0a91b" stroke="#16325e" stroke-width="1"/><circle cx="20" cy="37" r="2.4" fill="#2b5797" stroke="#16325e" stroke-width="1"/></svg>',
+    b: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17.5 38L14 9c-.6-4.5 2.4-7.5 6-7.5s6.6 3 6 7.5L22.5 38z" fill="#a8743f" stroke="#4e2f12" stroke-width="2" stroke-linejoin="round"/><circle cx="13.6" cy="15" r="2.6" fill="#a8743f" stroke="#4e2f12" stroke-width="1.6"/><circle cx="26.4" cy="21" r="2.6" fill="#a8743f" stroke="#4e2f12" stroke-width="1.6"/><circle cx="15" cy="27" r="2.3" fill="#a8743f" stroke="#4e2f12" stroke-width="1.6"/><path d="M17 6c2-1.5 4-1.5 6 0" stroke="#d8a874" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="29" cy="10" rx="4" ry="2" transform="rotate(-35 29 10)" fill="#3f9a44" stroke="#1f5e23" stroke-width="1.2"/></svg>',
+  };
 
   // Identidad local (para reconectar al recargar o volver a la app).
   const store = {
@@ -95,7 +101,9 @@
     const c = el('div', `card ${s}${id === Rules.CLOSER ? ' special' : ''}`);
     c.title = Rules.cardName(id);
     c.appendChild(el('span', 'rk', r));
-    c.appendChild(el('span', 'su', SUIT_ICON[s]));
+    const su = el('span', 'su');
+    su.innerHTML = SUIT_SVG[s]; // SVG fijo del propio código, no datos de usuarios
+    c.appendChild(su);
     c.appendChild(el('span', 'rk2', r));
     return c;
   }
@@ -215,6 +223,7 @@
         for (let i = 0; i < Math.min(s.cards, 8); i++) backs.appendChild(el('span', 'back'));
         d.appendChild(backs);
         if (p && !p.connected) d.appendChild(el('span', 'st off', 'offline'));
+        else if (s.skipped && g.table) d.appendChild(el('span', 'st skip', 'saltado'));
         else if (s.passed && g.table) d.appendChild(el('span', 'st pass', 'pasa'));
       }
       opp.appendChild(d);
