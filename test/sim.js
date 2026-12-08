@@ -34,7 +34,12 @@ assert(R.sortHand(['2o', '2c', '3b', 'Ac'])[3] === '2o' && R.sortHand(['2o', '3b
   assert.equal(g.turn, 'b');
   assert(g.play('b', ['5c']).ok); // mismo número → salta a C
   assert.equal(g.turn, 'a', 'C saltado');
-  assert(g.pass('a').ok);        // A pasa; C ya estaba saltado → mesa limpia, empieza B
+  assert(g.pass('a').ok);        // A pasa → la mesa sigue
+  assert(g.table, 'no se limpia: C aún no ha pasado');
+  assert.equal(g.turn, 'b');
+  assert(g.pass('b').ok);        // B pasa → le toca a C, el saltado
+  assert.equal(g.turn, 'c');
+  assert(g.pass('c').ok);        // ahora sí: todos han pasado → empieza B
   assert.equal(g.table, null);
   assert.equal(g.turn, 'b');
 }
@@ -53,7 +58,13 @@ assert(R.sortHand(['2o', '2c', '3b', 'Ac'])[3] === '2o' && R.sortHand(['2o', '3b
   assert.equal(g.turn, 'a', 'b saltado, vuelve a tirar a');
   assert(g.table && g.table.rank === '4', 'la mesa NO se limpia');
   assert(g.play('a', ['4e']).ok); assert.equal(g.turn, 'a', 'segundo salto');
-  assert(g.play('a', ['9c']).ok); assert.equal(g.turn, 'b', 'sube: le toca a b');
+  // a ha saltado a b y decide pasar: le toca a b, que no ha podido responder
+  assert(g.pass('a').ok);
+  assert.equal(g.turn, 'b', 'el saltado puede responder');
+  assert(g.table && g.table.rank === '4');
+  assert(g.pass('b').ok);                       // b pasa → ahora sí empieza a
+  assert.equal(g.table, null); assert.equal(g.turn, 'a');
+  assert(g.play('a', ['9c']).ok); assert.equal(g.turn, 'b', 'le toca a b');
   assert(g.play('b', ['Kc']).ok); assert.equal(g.turn, 'a');
 }
 // El 2 siempre se puede tirar sobre el As, también tras un salto
@@ -62,8 +73,9 @@ assert(R.sortHand(['2o', '2c', '3b', 'Ac'])[3] === '2o' && R.sortHand(['2o', '3b
   g.hands = { a: ['Ao', '5c'], b: ['Ac', '6c'], c: ['2c', '7c'] }; g.turn = 'a'; g.mustInclude = null;
   g.play('a', ['Ao']); g.play('b', ['Ac']);    // salta a c
   assert.equal(g.turn, 'a');
-  assert(g.pass('a').ok);                       // c estaba saltado → mesa para b
-  assert.equal(g.table, null); assert.equal(g.turn, 'b');
+  assert(g.pass('a').ok); assert(g.pass('b').ok);
+  assert.equal(g.turn, 'c', 'el saltado responde');
+  assert(g.play('c', ['2c']).ok, '2 sobre As tras el salto');
   const h = new Game(['a', 'b', 'c'], { isFirst: false, names: {} });
   h.hands = { a: ['Ao', '5c'], b: ['Kc', '6c'], c: ['2c', '7c'] }; h.turn = 'a'; h.mustInclude = null;
   h.play('a', ['Ao']); h.pass('b');

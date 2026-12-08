@@ -123,12 +123,12 @@ class Game {
     // Mismo número que la mesa: se salta al siguiente. La mesa NO se limpia:
     // si vuelve a tocarle a quien ha tirado (p. ej. con 2 jugadores), puede
     // seguir tirando el mismo número y saltar otra vez, o subir, o pasar.
-    // El saltado cuenta como si hubiera pasado: si después todos pasan, la mesa
-    // se limpia y empieza quien tiró lo último.
+    // El saltado pierde este turno pero NO cuenta como que ha pasado: la mesa
+    // solo se limpia cuando todos los demás han pasado de verdad. Así, si quien
+    // ha saltado decide pasar, el saltado aún puede responder.
     this.skipped = new Set();
     if (v.same && next && next !== pid) {
       msg += ` · mismo número: salta el turno de ${this.n(next)}`;
-      this.passed.add(next);
       this.skipped.add(next);
       next = this.nextActive(next);
     }
@@ -142,6 +142,7 @@ class Game {
     if (this.turn !== pid) return { ok: false, error: 'No es tu turno' };
     if (!this.table) return { ok: false, error: 'La mesa está libre: tienes que tirar' };
     this.passed.add(pid);
+    this.skipped.delete(pid);
     this.addLog(`${this.n(pid)} pasa`);
     if (this.trickOver()) this.newTrick();
     else this.turn = this.nextActive(pid);
