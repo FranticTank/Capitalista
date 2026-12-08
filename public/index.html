@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f3d2e" />
+  <title>Capitalista · Partidas privadas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Inicio -->
+  <section id="home" class="screen">
+    <div class="home-card">
+      <div class="logo">
+        <span class="logo-cards"><span class="mini o">3</span><span class="mini e">7</span><span class="mini c">2</span></span>
+        <h1>Capitalista</h1>
+        <p class="sub">Juego de cartas con baraja española · partidas privadas</p>
+      </div>
+      <label class="field">
+        <span>Tu nombre</span>
+        <input id="nameInput" maxlength="16" autocomplete="nickname" placeholder="Ej. Laura" />
+      </label>
+      <button id="createBtn" class="btn primary big">Crear sala</button>
+      <div class="divider"><span>o únete con un código</span></div>
+      <div class="join-row">
+        <input id="codeInput" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off" />
+        <button id="joinBtn" class="btn">Unirme</button>
+      </div>
+      <details class="rules">
+        <summary>Reglas</summary>
+        <ul>
+          <li>Orden de menor a mayor: 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A, 2. El <b>2 de oros</b> es la más alta.</li>
+          <li>La primera partida la abre quien tenga el <b>3 de oros</b>, tirándolo (con más treses si quiere).</li>
+          <li>Hay que tirar igual o más alto, con la misma cantidad de cartas que la mesa (1, 2, 3 o 4 iguales).</li>
+          <li>Sobre un <b>10</b>: 10 o menor. Sobre un <b>7</b>: 7 u 8.</li>
+          <li>El <b>2 de oros</b> cierra cualquier jugada y vuelve a empezar quien lo tira.</li>
+          <li>Si tiras el <b>mismo número</b> que hay en la mesa, se salta el turno del siguiente.</li>
+          <li>Si todos pasan, la mesa se limpia y empieza quien tiró lo último.</li>
+          <li>Pierde el último que se queda con cartas. Desde la 2ª partida empieza el perdedor anterior, tirando lo que quiera.</li>
+          <li>Intercambio (4 o más): 1º da sus 2 más bajas al último y recibe sus 2 más altas; 2º da su más baja al penúltimo y recibe su más alta. Con 2–3 jugadores, solo 1º y último intercambian 1 carta.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- Sala de espera / resultados -->
+  <section id="lobby" class="screen hidden">
+    <header class="topbar">
+      <button id="leaveBtn" class="btn ghost small">Salir</button>
+      <div class="room-code">Sala <b id="lobbyCode"></b></div>
+      <span></span>
+    </header>
+    <div class="lobby-body">
+      <div id="resultBox" class="panel result hidden"></div>
+      <div class="panel share">
+        <div class="share-code" id="bigCode"></div>
+        <p>Comparte este código o el enlace para que se unan.</p>
+        <div class="share-btns">
+          <button id="copyBtn" class="btn small">Copiar enlace</button>
+          <button id="shareBtn" class="btn small">Compartir</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Jugadores y marcador</h2>
+        <table class="score">
+          <thead><tr><th></th><th>Jugador</th><th title="Partidas ganadas">🏆</th><th title="Partidas perdidas">💸</th><th title="Partidas jugadas">PJ</th><th></th></tr></thead>
+          <tbody id="scoreBody"></tbody>
+        </table>
+      </div>
+      <div class="lobby-actions">
+        <button id="startBtn" class="btn primary big">Empezar partida</button>
+        <p id="waitMsg" class="muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mesa de juego -->
+  <section id="game" class="screen hidden">
+    <header class="topbar">
+      <button id="menuBtn" class="btn ghost small">☰</button>
+      <div class="room-code">Sala <b id="gameCode"></b> · Partida <b id="gameNum"></b></div>
+      <button id="scoreBtn" class="btn ghost small">🏆</button>
+    </header>
+    <div id="opponents" class="opponents"></div>
+    <div class="felt">
+      <div id="tableInfo" class="table-info"></div>
+      <div id="tableCards" class="table-cards"></div>
+      <div id="tableHint" class="table-hint"></div>
+    </div>
+    <div id="logLine" class="log-line"></div>
+    <div id="exchangeBox" class="exchange hidden"></div>
+    <div class="my-area">
+      <div id="turnBanner" class="turn-banner"></div>
+      <div id="hand" class="hand"></div>
+      <div class="actions">
+        <button id="passBtn" class="btn">Pasar</button>
+        <button id="playBtn" class="btn primary">Tirar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel de menú en partida -->
+  <div id="sheet" class="sheet hidden">
+    <div class="sheet-inner">
+      <h2 id="sheetTitle">Marcador</h2>
+      <div id="sheetBody"></div>
+      <div class="sheet-actions" id="sheetActions"></div>
+      <button class="btn ghost" id="sheetClose">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
